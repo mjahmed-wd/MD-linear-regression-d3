@@ -6,7 +6,7 @@
 
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f5f5f5;
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -18,7 +18,7 @@ body {
   background: white;
   border-radius: 12px;
   padding: 30px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   max-width: 1000px;
   width: 100%;
 }
@@ -27,7 +27,7 @@ h1 {
   text-align: center;
   color: #333;
   margin-bottom: 30px;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
 }
 
@@ -38,9 +38,8 @@ h1 {
 }
 
 svg {
-  background: #fafafa;
+  background: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Axis styles */
@@ -61,36 +60,47 @@ svg {
   fill: #333;
 }
 
-/* Data points */
+/* Data points - squares for medical charts */
 .data-point {
-  fill: steelblue;
+  fill: #1f2937;
   stroke: #fff;
   stroke-width: 2px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: fill 0.2s ease;
 }
 
 .data-point:hover {
-  fill: #ff6b6b;
-  r: 8;
-  stroke-width: 3px;
+  fill: #2563eb;
 }
 
-/* Regression line - solid (fitted to actual data) */
+/* Regression line - blue for medical visualization */
 .regression-line {
   fill: none;
-  stroke: #ff6b6b;
+  stroke: #2563eb;
   stroke-width: 3px;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 /* Regression line - dashed (extrapolation) */
 .regression-line-dashed {
   fill: none;
-  stroke: #ff6b6b;
+  stroke: #2563eb;
   stroke-width: 3px;
   stroke-dasharray: 8, 5;
   opacity: 0.6;
+}
+
+/* Confidence band - gray shaded area */
+.confidence-band {
+  fill: #9ca3af;
+  opacity: 0.3;
+}
+
+/* Individual confidence regions around each point */
+.point-confidence-region {
+  fill: #9ca3af;
+  opacity: 0.25;
+  pointer-events: none;
 }
 
 /* Tooltip */
@@ -113,33 +123,17 @@ svg {
 }
 
 .tooltip strong {
-  color: #ff6b6b;
+  color: #60a5fa;
 }
 
-/* Legend box */
-.legend-box {
-  fill: white;
-  stroke: #ddd;
-  stroke-width: 2px;
-  rx: 6px;
-  opacity: 0.95;
-}
-
-.legend-text {
-  font-size: 13px;
-  fill: #333;
-  font-family: 'Courier New', monospace;
-}
-
-.legend-title {
-  font-size: 14px;
-  font-weight: 600;
-  fill: #444;
+/* MD Slope display */
+.md-slope-text {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Grid lines */
 .grid line {
-  stroke: #e0e0e0;
+  stroke: #e5e7eb;
   stroke-opacity: 0.7;
   shape-rendering: crispEdges;
 }
@@ -147,4 +141,3 @@ svg {
 .grid path {
   stroke-width: 0;
 }
-

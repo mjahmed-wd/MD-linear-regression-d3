@@ -1,131 +1,180 @@
-# D3 Linear Regression Visualization
+# Glaucoma Mean Deviation (MD) Progression Analysis
 
-An interactive D3.js visualization demonstrating linear regression with a **custom implementation** of the regression algorithm (no external d3-regression library needed).
+An interactive D3.js visualization for analyzing glaucoma progression using Mean Deviation (MD) values from visual field tests. Features custom linear regression implementation with 95% confidence intervals and clinical validation standards.
 
 ## Features
 
-✨ **Custom Linear Regression Implementation** - Built from scratch using the least squares method  
-✨ **Smart Line Rendering** - Solid line for fitted data range, dashed lines for extrapolation  
-✨ **Interactive Tooltips** - Hover over data points to see exact coordinates  
-✨ **Regression Statistics** - Displays equation (y = mx + b) and R² value  
-✨ **Visual Feedback** - Data points change color and size on hover  
-✨ **Professional Styling** - Modern UI with smooth transitions and grid lines  
+✨ **Clinical Data Validation** - Ensures ≥5 data points and reliability indices ≤33.3%  
+✨ **Baseline Normalization** - Normalizes to average of first 2 MD values (clinical standard)  
+✨ **95% Confidence Intervals** - Statistical confidence bands around regression line  
+✨ **Smart Line Rendering** - Solid line for fitted data, dashed for extrapolation  
+✨ **MD Slope Display** - Shows rate of progression (dB/year) with confidence interval  
+✨ **Interactive Tooltips** - Displays date, MD value, and time from baseline  
+✨ **Square Markers** - Standard visualization for ophthalmology charts  
 
-## Files
+## Clinical Requirements
 
-- `index.html` - Main HTML file with D3.js CDN
-- `script.js` - Custom regression implementation and visualization logic
-- `style.css` - Styling for the graph, tooltips, and legend
-- `data.json` - Sample data points (18 points with linear trend)
+### Data Validation
+The visualization automatically validates:
+- **Minimum 5 data points** required for reliable slope analysis
+- **Reliability indices** (FP, FN, FL) must all be ≤ 33.3%
+- Unreliable data points are automatically filtered out
 
-## How It Works
+### Baseline Normalization
+Following clinical standards for glaucoma progression tracking:
+1. Calculate average of first 2 MD values
+2. Use this baseline for the first 2 normalized points
+3. Subsequent points retain their original MD values
+4. This approach reduces baseline variability
 
-### Smart Line Rendering
+## Data Structure
 
-The regression line uses three segments for better visual clarity:
-
-1. **Dashed line (before data)** - Extrapolation from scale minimum to first data point
-2. **Solid line (fitted data)** - Regression line through actual data range (min x to max x)
-3. **Dashed line (after data)** - Extrapolation from last data point to scale maximum
-
-This approach clearly distinguishes between:
-- **Fitted values** (solid) - where the model has actual data
-- **Predictions** (dashed) - extrapolation beyond the data range
-
-### Custom `regressionLinear()` Function
-
-The custom implementation calculates linear regression using the **least squares method**:
-
-#### 1. Calculate Means
-```javascript
-xMean = Σx / n
-yMean = Σy / n
-```
-
-#### 2. Calculate Slope (a) and Intercept (b)
-```javascript
-slope = Σ((x - xMean) * (y - yMean)) / Σ((x - xMean)²)
-intercept = yMean - slope * xMean
-```
-
-#### 3. Calculate R² (Coefficient of Determination)
-```javascript
-SSres = Σ(y - predicted)²  // Residual sum of squares
-SStot = Σ(y - yMean)²      // Total sum of squares
-R² = 1 - (SSres / SStot)
-```
-
-### API
-
-The custom function mimics the d3-regression API:
-
-```javascript
-const regression = regressionLinear()
-  .x(d => d.x)              // X accessor function
-  .y(d => d.y)              // Y accessor function
-  .domain([min, max])       // Optional domain for the regression line
-  (data);                   // Apply to data
-
-// Returns array of [x, y] points with attached properties:
-regression.a         // slope
-regression.b         // intercept
-regression.rSquared  // R² value
-```
-
-## Usage
-
-1. Open `index.html` in a web browser
-2. The graph will automatically load data from `data.json`
-3. Hover over data points to see their values
-4. View the regression equation and R² in the legend box
-
-## Customization
-
-### Change Data
-Edit `data.json` with your own data points:
+### JSON Format
 ```json
 [
-  {"x": 1, "y": 2.5},
-  {"x": 2, "y": 4.8},
+  {
+    "date": "2022-01-15",
+    "md": -22.5,
+    "fp": 2,
+    "fn": 5,
+    "fl": 10
+  },
   ...
 ]
 ```
 
-### Modify Styling
-Edit `style.css` to change:
-- Colors (data points, regression line, background)
-- Sizes (chart dimensions, point radius)
-- Tooltips and legend appearance
+### Fields
+- **date** (string): Test date in YYYY-MM-DD format
+- **md** (number): Mean Deviation in dB (typically -30 to +5 range)
+- **fp** (number): False Positive rate (%)
+- **fn** (number): False Negative rate (%)
+- **fl** (number): Fixation Loss rate (%)
 
-### Adjust Visualization
-Edit `script.js` to modify:
-- Chart dimensions (`width`, `height`, `margin`)
-- Axis labels
-- Number formatting (`.toFixed()` values)
-- Scale domains
+## Statistical Methods
 
-## Mathematical Background
+### Linear Regression
+Uses ordinary least squares method:
+```
+y = a + bx
+```
+Where:
+- **b** (slope) = Rate of MD change (dB/year)
+- **a** (intercept) = Baseline MD value
+- **x** = Time in years from first test
+- **y** = Mean Deviation (dB)
 
-**Linear Regression** finds the best-fitting straight line through data points by minimizing the sum of squared residuals (differences between observed and predicted values).
+### Confidence Intervals
 
-**R² Value** indicates how well the regression line fits the data:
-- R² = 1: Perfect fit
-- R² = 0: No correlation
-- Higher R² = Better fit
+#### 95% CI for Slope
+```javascript
+SE = sqrt(MSE / Σ(xi - xmean)²)
+CI = slope ± t(0.975, n-2) × SE
+```
+
+#### 95% Confidence Band
+```javascript
+SE_pred = sqrt(MSE × (1 + 1/n + (x - xmean)² / Σ(xi - xmean)²))
+Band = ŷ ± 1.96 × SE_pred
+```
+
+Where:
+- **MSE** = Mean Squared Error
+- **SE** = Standard Error
+- **n** = Number of data points
+- **t** = t-distribution value for degrees of freedom (n-2)
+
+## Visualization Components
+
+### 1. Regression Line (Blue)
+- **Solid line**: Fitted through actual data range
+- **Dashed line**: Extrapolation before first and after last data point
+- Clearly distinguishes fitted vs. predicted values
+
+### 2. Confidence Band (Gray)
+- Shaded area around regression line
+- Represents 95% confidence interval for predictions
+- Widens at extremes due to increased uncertainty
+
+### 3. Data Points (Black Squares)
+- 12×12 pixel squares (standard for medical charts)
+- Only shows validated reliable data points
+- Interactive hover shows full test details
+
+### 4. MD Slope Display
+Format: **"MD Slope: -1.0 ± 3.8 dB / year (95% confidence)"**
+- Displayed below the graph in blue
+- Critical clinical metric for progression rate
+- Includes confidence interval for interpretation
+
+## Clinical Interpretation
+
+### MD Slope Values
+- **> 0 dB/year**: Improving (rare, may indicate treatment effect)
+- **0 to -1 dB/year**: Stable or slow progression
+- **-1 to -2 dB/year**: Moderate progression (monitor closely)
+- **< -2 dB/year**: Rapid progression (intervention needed)
+
+### Confidence Intervals
+- **Narrow CI**: More confident in slope estimate
+- **Wide CI**: Less reliable, may need more data points
+- **CI includes 0**: Progression not statistically significant
+
+## Usage
+
+1. **Prepare your data** in `data.json` with dates, MD values, and reliability indices
+2. **Open `index.html`** in a web browser
+3. **View the progression chart** with automatic validation and analysis
+4. **Hover over data points** to see detailed information
+5. **Interpret MD slope** for clinical decision-making
+
+## Files
+
+- `index.html` - Main HTML with clinical chart title
+- `script.js` - Custom regression with confidence intervals and validation
+- `style.css` - Medical visualization styling (blue line, gray bands, squares)
+- `data.json` - Glaucoma test data with dates and reliability indices
+- `README.md` - This documentation
+
+## Customization
+
+### Adjust Y-Axis Range
+Edit in `script.js`:
+```javascript
+const yScale = d3.scaleLinear()
+  .domain([-35, 5])  // Change these values
+  .range([height, 0]);
+```
+
+### Change Confidence Level
+Modify the t-value or z-value for different confidence levels:
+```javascript
+const margin = 1.96 * se;  // 1.96 for 95%, 2.576 for 99%
+```
+
+### Reliability Threshold
+Adjust validation criteria:
+```javascript
+const reliableData = data.filter(d => 
+  d.fp <= 33.3 && d.fn <= 33.3 && d.fl <= 33.3  // Change threshold
+);
+```
 
 ## Dependencies
 
-- **D3.js v7** - For DOM manipulation, scales, and SVG rendering
+- **D3.js v7** - Core visualization library
 - **No external regression library** - Custom implementation included
 
 ## Browser Compatibility
 
-Works in all modern browsers that support:
-- ES6 JavaScript (arrow functions, template literals)
-- SVG
-- CSS3
+Requires modern browser with:
+- ES6 JavaScript support
+- SVG rendering
+- CSS3 features
+
+## Medical Disclaimer
+
+This tool is for educational and visualization purposes. Clinical decisions should be made by qualified healthcare professionals using validated medical software and considering the complete clinical picture.
 
 ## License
 
-Free to use and modify for educational purposes.
-
+Free to use for educational and research purposes.
